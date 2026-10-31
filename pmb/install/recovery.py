@@ -80,8 +80,21 @@ def create_zip(
     commands = [
         # Move config file from /tmp/ to zip root
         ["mv", "/tmp/install_options", "chroot/install_options"],
-        # Create tar archive of the rootfs
-        ["tar", "-pcf", "rootfs.tar", "--exclude", "./home", "-C", rootfs, "."],
+        # Create tar archive of the rootfs, without the marker of a rootfs being
+        # built: on the device it would keep the mkinitfs trigger from ever
+        # running (install_system_image removes it for the same reason)
+        [
+            "tar",
+            "-pcf",
+            "rootfs.tar",
+            "--exclude",
+            "./home",
+            "--exclude",
+            "./in-pmbootstrap",
+            "-C",
+            rootfs,
+            ".",
+        ],
         # Append packages keys
         ["tar", "-prf", "rootfs.tar", "-C", "/", "./etc/apk/keys"],
         # Compress with -1 for speed improvement
